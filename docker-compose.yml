@@ -1,0 +1,31 @@
+services:
+  unifi:
+    image: jacobalberty/unifi:latest
+    container_name: unifi
+    restart: unless-stopped
+    init: true
+    user: "999:999"
+    environment:
+      TZ: "Asia/Tokyo"
+      SYSTEM_IP: "192.168.1.10"     # ← 自分のPiのIPに変更
+    volumes:
+      - ./unifi:/unifi
+    expose:
+      - "8443"
+      - "8080"
+      - "3478/udp"
+      - "10001/udp"
+
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - ./caddy-data:/data
+      - ./caddy-config:/config
+    depends_on:
+      - unifi
